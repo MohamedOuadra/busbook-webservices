@@ -28,6 +28,13 @@ export class Home implements OnInit {
   readonly maxPrice = signal<number | null>(null);
   readonly busType = signal('');
   readonly busTypes = computed(() => [...new Set(this._trips().map(trip => trip.bus.type))].sort());
+  readonly activeFilterCount = computed(() => {
+    let count = 0;
+    if (this.sortOrder() !== 'default') count++;
+    if (this.maxPrice() !== null && Number.isFinite(this.maxPrice()) && this.maxPrice()! >= 0) count++;
+    if (this.busType()) count++;
+    return count;
+  });
   readonly visibleTrips = computed(() => {
     const maximum = this.maxPrice();
     const trips = this._trips().filter(trip =>

@@ -20,8 +20,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Si le token est invalide ou expiré (401), on nettoie et on redirige vers /login
-      if (error.status === 401 && !req.url.includes('/auth/login')) {
+      // Si le token existait mais est invalide ou expiré (401), on nettoie et on redirige vers /login
+      if (error.status === 401 && token && !req.url.includes('/auth/login')) {
         localStorage.removeItem('busbook_jwt_token');
         localStorage.removeItem('busbook_user_data');
         router.navigate(['/login'], { queryParams: { sessionExpired: 'true' } });

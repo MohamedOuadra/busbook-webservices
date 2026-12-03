@@ -6,57 +6,73 @@
 .seat-btn {
   width: 100%;
   aspect-ratio: 1;
-  min-width: 28px;
-  max-width: 38px;
+  min-width: 32px;
+  max-width: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: 12px;
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  position: relative;
+  outline: none;
 }
 
 .seat-chair-svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.2s ease;
+  width: 19px;
+  height: 19px;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 /* Available */
 .seat-btn.available {
   background: #FFFFFF;
-  border-color: rgba(0, 0, 0, 0.1);
-  color: #71717A;
+  border-color: rgba(255, 255, 255, 0.95);
+  color: #8C8B84;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
 }
 
 .seat-btn.available:hover {
   border-color: var(--color-leaf);
   color: var(--color-leaf);
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 4px 10px rgba(87, 195, 82, 0.25);
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 4px 12px rgba(87, 195, 82, 0.3);
+}
+
+.seat-btn.available:active {
+  transform: scale(0.96);
 }
 
 /* Occupied / Sold */
 .seat-btn.occupied {
-  background: #E88F76;
-  border-color: #DE7E64;
+  background: var(--color-coral);
+  border-color: rgba(249, 146, 113, 0.6);
   color: #FFFFFF;
   cursor: not-allowed;
   opacity: 0.95;
+  box-shadow: 0 2px 6px rgba(249, 146, 113, 0.3);
 }
 
 /* Selected */
 .seat-btn.selected {
-  background: #57C352;
-  border-color: #49B544;
+  background: var(--color-leaf);
+  border-color: rgba(87, 195, 82, 0.7);
   color: #FFFFFF;
-  transform: scale(1.04);
-  box-shadow: 0 4px 12px rgba(87, 195, 82, 0.45);
+  transform: scale(1.06);
+  box-shadow: 0 4px 14px rgba(87, 195, 82, 0.45);
 }
 
 .seat-btn.selected .seat-chair-svg {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
+
+.seat-btn:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
+
+
+

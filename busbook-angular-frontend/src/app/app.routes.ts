@@ -51,10 +51,10 @@ export const routes: Routes = [
     children: [
       { path: '',                       component: Home },
       { path: 'trips',                  redirectTo: '', pathMatch: 'full' },
-      { path: 'reservation/:tripId',    component: Reservation,        canActivate: [authGuard] },
+      { path: 'reservation/:tripId',    component: Reservation },
       { path: 'payment/:reservationId', component: PaymentPage,        canActivate: [authGuard] },
       { path: 'ticket/:ticketNumber',   component: TicketPage,         canActivate: [authGuard] },
-      { path: 'my-reservations',        component: MyReservationsPage, canActivate: [authGuard] },
+      { path: 'my-reservations',        component: MyReservationsPage },
       { path: 'verify-ticket',          component: VerifyTicketPage },
       { path: 'settings',               component: SettingsPage,       canActivate: [authGuard] },
     ],
