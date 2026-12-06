@@ -28,4 +28,22 @@ describe('TripCard', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('disables the card and blocks selection when departure date is in the past', () => {
+    const emit = vi.spyOn(component.tripSelected, 'emit');
+    component.trip = {
+      ...component.trip,
+      dateDepart: '2020-01-01T08:00:00',
+      dateArrivee: '2020-01-01T14:00:00',
+    };
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('article.trip-card') as HTMLElement;
+    const button = fixture.nativeElement.querySelector('button.btn-select-trip') as HTMLButtonElement;
+    expect(card.classList.contains('trip-disabled')).toBe(true);
+    expect(button.disabled).toBe(true);
+
+    component.selectTrip();
+    expect(emit).not.toHaveBeenCalled();
+  });
 });

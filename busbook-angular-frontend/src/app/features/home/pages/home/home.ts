@@ -1,10 +1,11 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { TripSearch } from '../../../trips/components/trip-search/trip-search';
 import { TripCard } from '../../../trips/components/trip-card/trip-card';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
 
 import { TripService } from '../../../../core/services/trip';
 import { Trip } from '../../../trips/models/trip';
@@ -15,12 +16,17 @@ import { TripSearch as TripSearchCriteria } from '../../../trips/models/trip-sea
   imports: [
     TripSearch,
     TripCard,
+    PaginationComponent,
     FormsModule,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
+  @ViewChild('tripResultsSection') tripResultsSection?: ElementRef<HTMLElement>;
+
+  readonly pageSize = 6;
+  readonly currentPage = signal(1);
 
   private readonly _trips = signal<Trip[]>([]);
   readonly isLoading = signal(false);
@@ -47,6 +53,14 @@ export class Home implements OnInit {
       case 'departure': return trips.sort((a, b) => Date.parse(a.dateDepart) - Date.parse(b.dateDepart));
       default: return trips;
     }
+  });
+
+  readonly paginatedTrips = computed(() => {
+    const list = this.visibleTrips();
+    const maxPage = Math.max(1, Math.ceil(list.length / this.pageSize));
+    const page = Math.min(this.currentPage(), maxPage);
+    const start = (page - 1) * this.pageSize;
+    return list.slice(start, start + this.pageSize);
   });
 
   get trips(): Trip[] {
@@ -79,15 +93,29 @@ export class Home implements OnInit {
 
   onTripSearch(criteria: TripSearchCriteria): void {
     this.isLoading.set(true);
+    this.currentPage.set(1);
     this.tripService.searchTrips(criteria).subscribe({
       next: (trips) => {
         this.trips = trips;
         this.isLoading.set(false);
+        this.scrollToResults();
       },
       error: () => {
         this.isLoading.set(false);
+        this.scrollToResults();
       }
     });
+  }
+
+  private scrollToResults(): void {
+    setTimeout(() => {
+      this.tripResultsSection?.nativeElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
+    this.scrollToResults();
   }
 
   onTripSelected(trip: Trip): void {
@@ -97,11 +125,13 @@ export class Home implements OnInit {
   resetFilters(): void {
     this.clearResultFilters();
     this.sortOrder.set('default');
+    this.currentPage.set(1);
     this.loadTrips();
   }
 
   clearResultFilters(): void {
     this.maxPrice.set(null);
     this.busType.set('');
+    this.currentPage.set(1);
   }
 }

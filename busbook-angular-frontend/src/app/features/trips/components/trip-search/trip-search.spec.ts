@@ -21,6 +21,19 @@ describe('TripSearch', () => {
     expect(component).toBeTruthy();
   });
 
+  it('sets min attribute on the date input to today and ignores past dates on submit', () => {
+    fixture.detectChanges();
+    const dateInput = fixture.nativeElement.querySelector('#date') as HTMLInputElement;
+    expect(dateInput.min).toBe(todayDate());
+
+    const emit = vi.spyOn(component.search, 'emit');
+    component.departure = 'Agadir';
+    component.destination = 'Casablanca';
+    component.date = '2020-01-01';
+    component.onSearch();
+    expect(emit).not.toHaveBeenCalled();
+  });
+
   it('uses today for a popular route when the date is missing or stale', () => {
     const emit = vi.spyOn(component.search, 'emit');
     component.selectRoute('Agadir', 'Casablanca');

@@ -75,11 +75,11 @@
           </tr>
         </thead>
         <tbody>
-          @for (r of filtered(); track r.id) {
+          @for (r of paginated(); track r.id) {
             <tr class="table-row">
               <td class="cell-id">#{{ r.id }}</td>
               <td>
-                <span class="traveler-pill">Voyageur #{{ getTravelerId(r) }}</span>
+                <span class="traveler-pill">{{ getTravelerDisplay(r) }}</span>
               </td>
               <td>
                 <span class="trip-id-tag">Ligne #{{ r.tripId }}</span>
@@ -95,20 +95,140 @@
               <td class="cell-datetime">{{ r.createdAt | date:'dd MMM yyyy à HH:mm' }}</td>
               <td class="cell-datetime">{{ r.expiresAt ? (r.expiresAt | date:'HH:mm:ss') : '—' }}</td>
               <td class="cell-actions">
+                <button
+                  type="button"
+                  class="action-btn detail-btn"
+                  (click)="openDetails(r)"
+                  title="Afficher les détails de cette réservation"
+                  aria-label="Afficher les détails"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
                 @if (canCancel(r.status)) {
                   <button type="button" class="action-btn delete-btn" (click)="cancelReservation(r)" title="Annuler cette réservation">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
                     </svg>
                   </button>
-                } @else {
-                  <span class="cell-no-action">—</span>
                 }
               </td>
             </tr>
           }
         </tbody>
       </table>
+    </div>
+    <app-pagination
+      [totalItems]="filtered().length"
+      [pageSize]="pageSize"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+
+  <!-- Modal de détails de réservation -->
+  @if (selectedReservation(); as detail) {
+    <div class="detail-modal-backdrop" (click)="closeDetails()">
+      <div class="detail-modal glass" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Détails de la réservation">
+        <div class="detail-modal-header">
+          <div>
+            <span class="section-label">DÉTAILS RÉSERVATION</span>
+            <h2>Réservation #{{ detail.id }}</h2>
+          </div>
+          <button type="button" class="btn-close-icon" (click)="closeDetails()" title="Fermer" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="close-svg">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="detail-sections">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Statut</span>
+              <span class="status-pill-tag" [class]="getStatusClass(detail.status)">{{ statusLabel(detail.status) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Voyageur</span>
+              <strong>{{ getTravelerDisplay(detail) }} <small class="muted-id">(ID #{{ getTravelerId(detail) }})</small></strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Siège attribué</span>
+              <strong>{{ getSeatDisplay(detail) }}</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Date de création</span>
+              <strong>{{ detail.createdAt | date:'dd MMM yyyy à HH:mm:ss' }}</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Expiration</span>
+              <strong>{{ detail.expiresAt ? (detail.expiresAt | date:'dd MMM yyyy à HH:mm:ss') : '—' }}</strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Confirmation</span>
+              <strong>{{ detail.confirmedAt ? (detail.confirmedAt | date:'dd MMM yyyy à HH:mm:ss') : '—' }}</strong>
+            </div>
+          </div>
+
+          @if (detailsLoading()) {
+            <div class="detail-loading">Chargement des informations du trajet et du billet...</div>
+          } @else {
+            @if (selectedTrip(); as trip) {
+              <div class="detail-subcard">
+                <h3>Trajet (#{{ trip.id }})</h3>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">Itinéraire</span>
+                    <strong>{{ trip.villeDepart }} → {{ trip.villeArrivee }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Départ</span>
+                    <strong>{{ trip.dateDepart | date:'dd MMM yyyy à HH:mm' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Arrivée</span>
+                    <strong>{{ trip.dateArrivee | date:'dd MMM yyyy à HH:mm' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Tarif &amp; Autocar</span>
+                    <strong>{{ trip.prix }} MAD · {{ trip.bus.immatriculation }} ({{ trip.bus.type }})</strong>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (selectedTicket(); as ticket) {
+              <div class="detail-subcard">
+                <h3>E-Billet associé</h3>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">N° Billet</span>
+                    <strong>{{ ticket.ticketNumber }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Email voyageur</span>
+                    <strong>{{ ticket.travelerEmail }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Émis le</span>
+                    <strong>{{ ticket.issuedAt | date:'dd MMM yyyy à HH:mm' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Validité</span>
+                    <strong>{{ ticket.valid ? 'Valide' : 'Invalide' }}</strong>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="detail-modal-footer">
+          <button type="button" class="btn-cancel-pill" (click)="closeDetails()">Fermer</button>
+        </div>
+      </div>
     </div>
   }
 </div>

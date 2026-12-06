@@ -154,7 +154,7 @@
 
     <!-- Reservations Grid -->
     <div class="reservations-grid">
-      @for (item of filteredReservations(); track item.reservation.id) {
+      @for (item of paginatedReservations(); track item.reservation.id) {
         <div class="reservation-card glass">
 
           <!-- Top header with route & status -->
@@ -313,6 +313,12 @@
         </div>
       }
     </div>
+    <app-pagination
+      [totalItems]="filteredReservations().length"
+      [pageSize]="pageSize"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    />
   }
 
 </div>

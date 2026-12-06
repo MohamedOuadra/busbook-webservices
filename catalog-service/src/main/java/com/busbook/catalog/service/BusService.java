@@ -53,6 +53,26 @@ public class BusService {
         return mapToDTO(saved);
     }
 
+    public BusResponseDTO updateBus(Long id, BusRequestDTO request) {
+        Bus bus = busRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Bus non trouvé avec l'id : " + id));
+
+        String newImmatriculation = request.getImmatriculation().trim();
+        if (!bus.getImmatriculation().equalsIgnoreCase(newImmatriculation)
+                && busRepository.existsByImmatriculation(newImmatriculation)) {
+            throw new IllegalArgumentException(
+                    "Un bus avec l'immatriculation " + newImmatriculation + " existe déjà."
+            );
+        }
+
+        bus.setImmatriculation(newImmatriculation);
+        bus.setCapacite(request.getCapacite());
+        bus.setType(request.getType());
+
+        Bus saved = busRepository.save(bus);
+        return mapToDTO(saved);
+    }
+
     public void deleteBus(Long id) {
         if (!busRepository.existsById(id)) {
             throw new ResourceNotFoundException("Bus non trouvé avec l'id : " + id);

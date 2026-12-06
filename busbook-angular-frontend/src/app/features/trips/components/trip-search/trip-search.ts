@@ -24,6 +24,10 @@ export class TripSearch {
   destination = '';
   date = '';
 
+  get minDate(): string {
+    return todayDate();
+  }
+
   onSearch(): void {
     const criteria: TripSearchCriteria = {
       departure: this.departure.trim(),
@@ -31,7 +35,7 @@ export class TripSearch {
       date: this.date,
     };
 
-    if (!criteria.departure || !criteria.destination || !isTravelDate(criteria.date)) return;
+    if (!criteria.departure || !criteria.destination || !isTravelDate(criteria.date) || criteria.date < todayDate()) return;
     this.storageMessage.set(this.history.remember(criteria) ? '' : 'Search history could not be saved in this browser.');
     this.search.emit(criteria);
   }

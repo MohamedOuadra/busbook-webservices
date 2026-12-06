@@ -19,7 +19,7 @@
     <app-trip-search (search)="onTripSearch($event)" />
 
     <!-- Available Trips Section -->
-    <section class="trip-results">
+    <section class="trip-results" #tripResultsSection>
       <div class="results-header glass">
         <div class="results-title-group">
           <span class="section-label">SCHEDULED DEPARTURES</span>
@@ -163,10 +163,16 @@
         </div>
       } @else if (visibleTrips().length > 0) {
         <div class="trip-results-list">
-          @for (trip of visibleTrips(); track trip.id) {
+          @for (trip of paginatedTrips(); track trip.id) {
             <app-trip-card [trip]="trip" (tripSelected)="onTripSelected($event)" />
           }
         </div>
+        <app-pagination
+          [totalItems]="visibleTrips().length"
+          [pageSize]="pageSize"
+          [currentPage]="currentPage()"
+          (pageChange)="onPageChange($event)"
+        />
       } @else {
         <div class="empty-results glass">
           <div class="empty-icon-box">

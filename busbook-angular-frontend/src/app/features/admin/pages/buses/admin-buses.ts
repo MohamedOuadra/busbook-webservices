@@ -1,11 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminService, Bus } from '../../../../core/services/admin.service';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
 
 @Component({
   selector: 'app-admin-buses',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PaginationComponent],
   templateUrl: './admin-buses.html',
   styleUrl: './admin-buses.css',
 })
@@ -13,7 +14,16 @@ export class AdminBuses implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
 
+  readonly pageSize = 8;
+  readonly currentPage = signal(1);
   buses = signal<Bus[]>([]);
+  readonly paginatedBuses = computed(() => {
+    const list = this.buses();
+    const maxPage = Math.max(1, Math.ceil(list.length / this.pageSize));
+    const page = Math.min(this.currentPage(), maxPage);
+    const start = (page - 1) * this.pageSize;
+    return list.slice(start, start + this.pageSize);
+  });
   loading = signal(true);
   saving = signal(false);
   error = signal('');
@@ -73,7 +83,12 @@ export class AdminBuses implements OnInit {
     this.saving.set(true);
     this.error.set('');
 
-    const payload: Omit<Bus, 'id'> = this.form.value;
+    const raw = this.form.value;
+    const payload: Omit<Bus, 'id'> = {
+      immatriculation: String(raw.immatriculation ?? '').trim(),
+      capacite: Number(raw.capacite),
+      type: raw.type,
+    };
     const editing = this.editingBus();
 
     const request$ = editing?.id
@@ -88,7 +103,13 @@ export class AdminBuses implements OnInit {
         this.loadBuses();
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Une erreur est survenue.');
+        if (editing && err.status === 405) {
+          this.error.set(
+            'Modification impossible : le backend catalog-service ne supporte pas encore PUT /api/buses/{id} (405 Method Not Allowed).'
+          );
+        } else {
+          this.error.set(err.error?.message || err.message || 'Une erreur est survenue.');
+        }
         this.saving.set(false);
       },
     });
@@ -106,5 +127,9 @@ export class AdminBuses implements OnInit {
   hasError(field: string): boolean {
     const c = this.form.get(field);
     return !!(c?.invalid && c?.touched);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
   }
 }

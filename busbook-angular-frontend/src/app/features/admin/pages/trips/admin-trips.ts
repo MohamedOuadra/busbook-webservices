@@ -1,13 +1,14 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminService, Bus, CreateTripRequest } from '../../../../core/services/admin.service';
 import { Trip } from '../../../trips/models/trip';
 import { DatePipe } from '@angular/common';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
 
 @Component({
   selector: 'app-admin-trips',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, PaginationComponent],
   templateUrl: './admin-trips.html',
   styleUrl: './admin-trips.css',
 })
@@ -15,7 +16,16 @@ export class AdminTrips implements OnInit {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
 
+  readonly pageSize = 8;
+  readonly currentPage = signal(1);
   trips = signal<Trip[]>([]);
+  readonly paginatedTrips = computed(() => {
+    const list = this.trips();
+    const maxPage = Math.max(1, Math.ceil(list.length / this.pageSize));
+    const page = Math.min(this.currentPage(), maxPage);
+    const start = (page - 1) * this.pageSize;
+    return list.slice(start, start + this.pageSize);
+  });
   buses = signal<Bus[]>([]);
   loading = signal(true);
   saving = signal(false);
@@ -69,14 +79,24 @@ export class AdminTrips implements OnInit {
     this.form.patchValue({
       villeDepart:  trip.villeDepart,
       villeArrivee: trip.villeArrivee,
-      dateDepart:   trip.dateDepart.substring(0, 16),
-      dateArrivee:  trip.dateArrivee.substring(0, 16),
+      dateDepart:   this.toDateTimeLocal(trip.dateDepart),
+      dateArrivee:  this.toDateTimeLocal(trip.dateArrivee),
       prix:         trip.prix,
-      busId:        trip.bus?.id,
+      busId:        trip.bus?.id ?? null,
     });
     this.showForm.set(true);
     this.error.set('');
     this.success.set('');
+  }
+
+  private toDateTimeLocal(value: string | number[] | undefined): string {
+    if (!value) return '';
+    if (Array.isArray(value)) {
+      const [y, m = 1, d = 1, h = 0, min = 0] = value;
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(min)}`;
+    }
+    return String(value).substring(0, 16);
   }
 
   closeForm(): void {
@@ -91,7 +111,15 @@ export class AdminTrips implements OnInit {
     this.saving.set(true);
     this.error.set('');
 
-    const payload: CreateTripRequest = this.form.value;
+    const raw = this.form.value;
+    const payload: CreateTripRequest = {
+      villeDepart: String(raw.villeDepart ?? '').trim(),
+      villeArrivee: String(raw.villeArrivee ?? '').trim(),
+      dateDepart: raw.dateDepart,
+      dateArrivee: raw.dateArrivee,
+      prix: Number(raw.prix),
+      busId: Number(raw.busId),
+    };
     const editing = this.editingTrip();
 
     const request$ = editing
@@ -106,7 +134,13 @@ export class AdminTrips implements OnInit {
         this.loadAll();
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Une erreur est survenue.');
+        if (editing && err.status === 405) {
+          this.error.set(
+            'Modification impossible : le backend catalog-service ne supporte pas encore PUT /api/trips/{id} (405 Method Not Allowed).'
+          );
+        } else {
+          this.error.set(err.error?.message || err.message || 'Une erreur est survenue.');
+        }
         this.saving.set(false);
       },
     });
@@ -127,5 +161,9 @@ export class AdminTrips implements OnInit {
   hasError(field: string): boolean {
     const control = this.form.get(field);
     return !!(control?.invalid && control?.touched);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
   }
 }

@@ -37,6 +37,12 @@ public class BusController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<BusResponseDTO> updateBus(@PathVariable Long id,
+                                                    @Valid @RequestBody BusRequestDTO request) {
+        return ResponseEntity.ok(busService.updateBus(id, request));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBus(@PathVariable Long id) {
         busService.deleteBus(id);
