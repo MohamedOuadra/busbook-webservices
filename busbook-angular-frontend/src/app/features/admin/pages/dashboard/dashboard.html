@@ -32,6 +32,23 @@
     </div>
   </div>
 
+  <!-- Filtre global du tableau de bord -->
+  <div class="dashboard-filter-strip glass">
+    <span class="filter-label">Période :</span>
+    <div class="filter-pills">
+      @for (opt of periodOptions; track opt.key) {
+        <button
+          type="button"
+          class="filter-pill-btn"
+          [class.active]="periodFilter() === opt.key"
+          (click)="setPeriodFilter(opt.key)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+  </div>
+
   <!-- Cartes de statistiques -->
   <div class="stats-grid">
     <div class="stat-card glass">
@@ -116,6 +133,30 @@
       <div class="stat-foot">
         <span class="stat-meta">Voyageurs confirmés</span>
         <span class="stat-badge-confirmed">Succès</span>
+      </div>
+    </div>
+
+    <div class="stat-card glass">
+      <div class="stat-top">
+        <span class="stat-tag">REVENU CONFIRMÉ</span>
+        <div class="stat-icon-wrap icon-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-value stat-value-currency">
+        {{ confirmedRevenue() | number:'1.2-2' }} <span class="currency-unit">MAD</span>
+      </div>
+      <div class="stat-foot">
+        <span class="stat-meta">Total tarifs confirmés</span>
+        <a routerLink="/admin/reservations" class="stat-link">
+          <span>Détails</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="link-svg">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
       </div>
     </div>
   </div>

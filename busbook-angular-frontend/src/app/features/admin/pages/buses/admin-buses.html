@@ -94,7 +94,7 @@
     </div>
   } @else {
     <div class="buses-cards-grid">
-      @for (bus of buses(); track bus.id) {
+      @for (bus of paginatedBuses(); track bus.id) {
         <div class="bus-tile glass">
           <div class="tile-header">
             <div class="tile-bus-badge">
@@ -139,5 +139,11 @@
         </div>
       }
     </div>
+    <app-pagination
+      [totalItems]="buses().length"
+      [pageSize]="pageSize"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    />
   }
 </div>

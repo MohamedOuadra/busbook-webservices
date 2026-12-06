@@ -53,6 +53,12 @@ public class TrajetController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<TrajetResponseDTO> updateTrip(@PathVariable Long id,
+                                                        @Valid @RequestBody TrajetRequestDTO request) {
+        return ResponseEntity.ok(trajetService.updateTrajet(id, request));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTrip(@PathVariable Long id) {
         trajetService.deleteTrajet(id);

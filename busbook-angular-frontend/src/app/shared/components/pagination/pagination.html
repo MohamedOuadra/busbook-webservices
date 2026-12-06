@@ -1,0 +1,41 @@
+@if (totalPages > 1) {
+  <nav class="pagination-bar glass" aria-label="Pagination">
+    <span class="pagination-summary">
+      {{ startItem }}–{{ endItem }} sur {{ totalItems }}
+    </span>
+
+    <div class="pagination-controls">
+      <button
+        type="button"
+        class="page-btn nav-btn"
+        [disabled]="safePage <= 1"
+        (click)="goToPage(safePage - 1)"
+        aria-label="Page précédente"
+      >
+        ‹
+      </button>
+
+      @for (page of pages; track page) {
+        <button
+          type="button"
+          class="page-btn"
+          [class.active]="page === safePage"
+          (click)="goToPage(page)"
+          [attr.aria-current]="page === safePage ? 'page' : null"
+        >
+          {{ page }}
+        </button>
+      }
+
+      <button
+        type="button"
+        class="page-btn nav-btn"
+        [disabled]="safePage >= totalPages"
+        (click)="goToPage(safePage + 1)"
+        aria-label="Page suivante"
+      >
+        ›
+      </button>
+    </div>
+  </nav>
+}

@@ -8,6 +8,7 @@ import { TripService } from '../../../../core/services/trip';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ReservationResponse } from '../../../../core/models/reservation.model';
 import { Trip } from '../../../trips/models/trip';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
 
 export interface ReservationWithTrip {
   reservation: ReservationResponse;
@@ -21,11 +22,13 @@ export type BookingFilter = 'ALL' | 'CONFIRMED' | 'PENDING' | 'CANCELLED';
 @Component({
   selector: 'app-my-reservations',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PaginationComponent],
   templateUrl: './my-reservations.html',
   styleUrl: './my-reservations.css',
 })
 export class MyReservationsPage implements OnInit {
+  readonly pageSize = 6;
+  readonly currentPage = signal(1);
   readonly reservations = signal<ReservationWithTrip[]>([]);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -51,6 +54,14 @@ export class MyReservationsPage implements OnInit {
     }
   });
 
+  readonly paginatedReservations = computed(() => {
+    const list = this.filteredReservations();
+    const maxPage = Math.max(1, Math.ceil(list.length / this.pageSize));
+    const page = Math.min(this.currentPage(), maxPage);
+    const start = (page - 1) * this.pageSize;
+    return list.slice(start, start + this.pageSize);
+  });
+
   readonly confirmedCount = computed(
     () => this.reservations().filter((i) => i.normalizedStatus === 'CONFIRMED').length
   );
@@ -74,6 +85,11 @@ export class MyReservationsPage implements OnInit {
 
   setFilter(filter: BookingFilter): void {
     this.activeFilter.set(filter);
+    this.currentPage.set(1);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage.set(page);
   }
 
   private normalizeStatus(status: string): 'CONFIRMED' | 'PENDING' | 'CANCELLED' | 'EXPIRED' {

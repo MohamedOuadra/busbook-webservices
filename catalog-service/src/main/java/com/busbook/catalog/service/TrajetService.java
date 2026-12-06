@@ -100,6 +100,34 @@ public class TrajetService {
         return mapToDTO(saved);
     }
 
+    public TrajetResponseDTO updateTrajet(Long id, TrajetRequestDTO request) {
+        Trajet trajet = trajetRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Trajet non trouvé avec l'id : " + id));
+
+        Bus bus = busRepository.findById(request.getBusId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Bus non trouvé avec l'id : " + request.getBusId()
+                ));
+
+        trajet.setVilleDepart(request.getVilleDepart().trim());
+        trajet.setVilleArrivee(request.getVilleArrivee().trim());
+        trajet.setDateDepart(request.getDateDepart());
+        trajet.setDateArrivee(request.getDateArrivee());
+        trajet.setPrix(request.getPrix());
+        trajet.setBus(bus);
+
+        if (!trajet.isChronologieValide()) {
+            throw new IllegalArgumentException("La date d'arrivée doit être après la date de départ");
+        }
+
+        if (!trajet.isVillesDifferentes()) {
+            throw new IllegalArgumentException("La ville de départ doit être différente de la ville d'arrivée");
+        }
+
+        Trajet saved = trajetRepository.save(trajet);
+        return mapToDTO(saved);
+    }
+
     public void deleteTrajet(Long id) {
         if (!trajetRepository.existsById(id)) {
             throw new ResourceNotFoundException("Trajet non trouvé avec l'id : " + id);

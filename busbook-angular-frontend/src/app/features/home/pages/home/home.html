@@ -19,7 +19,7 @@
     <app-trip-search (search)="onTripSearch($event)" />
 
     <!-- Available Trips Section -->
-    <section class="trip-results">
+    <section class="trip-results" #tripResultsSection>
       <div class="results-header glass">
         <div class="results-title-group">
           <span class="section-label">SCHEDULED DEPARTURES</span>
@@ -27,9 +27,9 @@
         </div>
 
         <div class="results-actions">
-          <span class="results-count-pill">
+          <span class="results-count-pill" role="status">
             <span class="active-dot"></span>
-            {{ trips.length }} trips available
+            {{ visibleTrips().length }} of {{ trips.length }} trips available
           </span>
           @if (trips.length < 3) {
             <button type="button" class="btn-show-all" (click)="resetFilters()">
@@ -39,17 +39,140 @@
         </div>
       </div>
 
+      <div class="trip-controls glass" role="search" aria-label="Trip sorting and filters">
+        <div class="filter-controls-grid">
+          <!-- 1. Sort by -->
+          <div class="control-box">
+            <div class="control-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="control-icon" aria-hidden="true">
+                <path d="M3 6h18M6 12h12M9 18h6"/>
+              </svg>
+              <label for="trip-sort">Sort trips</label>
+            </div>
+            <div class="select-wrapper">
+              <select id="trip-sort" [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)">
+                <option value="default">Recommended order</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="departure">Earliest departure</option>
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="select-caret" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 2. Maximum Price -->
+          <div class="control-box">
+            <div class="control-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="control-icon" aria-hidden="true">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <label for="trip-price">Maximum price (MAD)</label>
+            </div>
+            <div class="input-with-addon">
+              <input
+                id="trip-price"
+                type="number"
+                min="0"
+                step="5"
+                placeholder="Any price"
+                [ngModel]="maxPrice()"
+                (ngModelChange)="maxPrice.set($event)"
+              />
+              <span class="input-addon-tag">MAD</span>
+            </div>
+          </div>
+
+          <!-- 3. Bus Class -->
+          <div class="control-box">
+            <div class="control-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="control-icon" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="15" rx="2"/>
+                <circle cx="7" cy="19" r="2"/>
+                <circle cx="17" cy="19" r="2"/>
+                <path d="M7 11h10M3 9h18"/>
+              </svg>
+              <label for="trip-bus-type">Bus type</label>
+            </div>
+            <div class="select-wrapper">
+              <select id="trip-bus-type" [ngModel]="busType()" (ngModelChange)="busType.set($event)">
+                <option value="">All bus types</option>
+                @for (type of busTypes(); track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="select-caret" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4. Action button -->
+          <div class="control-box control-action-box">
+            <button
+              type="button"
+              class="btn-filter-clear"
+              [class.has-active]="activeFilterCount() > 0"
+              (click)="clearResultFilters()"
+              [title]="activeFilterCount() > 0 ? 'Clear active filters' : 'No filters currently applied'"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="reset-icon" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Clear filters</span>
+              @if (activeFilterCount() > 0) {
+                <span class="active-badge">{{ activeFilterCount() }}</span>
+              }
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips (if any filter is applied) -->
+        @if (activeFilterCount() > 0) {
+          <div class="active-chips-row">
+            <span class="chips-label">Active filters:</span>
+            @if (sortOrder() !== 'default') {
+              <button type="button" class="filter-chip" (click)="sortOrder.set('default')">
+                <span>Sort: {{ sortOrder() === 'price-asc' ? 'Low to High' : sortOrder() === 'price-desc' ? 'High to Low' : 'Earliest' }}</span>
+                <span class="chip-remove" aria-hidden="true">&times;</span>
+              </button>
+            }
+            @if (maxPrice() !== null && maxPrice()! >= 0) {
+              <button type="button" class="filter-chip" (click)="maxPrice.set(null)">
+                <span>Price ≤ {{ maxPrice() }} MAD</span>
+                <span class="chip-remove" aria-hidden="true">&times;</span>
+              </button>
+            }
+            @if (busType()) {
+              <button type="button" class="filter-chip" (click)="busType.set('')">
+                <span>Class: {{ busType() }}</span>
+                <span class="chip-remove" aria-hidden="true">&times;</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
       @if (isLoading()) {
         <div class="loading-state glass">
           <div class="spinner"></div>
           <p>Connecting to catalog database...</p>
         </div>
-      } @else if (trips.length > 0) {
+      } @else if (visibleTrips().length > 0) {
         <div class="trip-results-list">
-          @for (trip of trips; track trip.id) {
+          @for (trip of paginatedTrips(); track trip.id) {
             <app-trip-card [trip]="trip" (tripSelected)="onTripSelected($event)" />
           }
         </div>
+        <app-pagination
+          [totalItems]="visibleTrips().length"
+          [pageSize]="pageSize"
+          [currentPage]="currentPage()"
+          (pageChange)="onPageChange($event)"
+        />
       } @else {
         <div class="empty-results glass">
           <div class="empty-icon-box">
@@ -58,8 +181,14 @@
               <path d="m21 21-4.3-4.3"/>
             </svg>
           </div>
-          <h3>No direct journeys found</h3>
-          <p>We couldn't find any bus scheduled matching your exact departure, destination or date.</p>
+          @if (trips.length > 0) {
+            <h3>No trips match these filters</h3>
+            <p>Try a higher maximum price or another bus type.</p>
+            <button type="button" class="btn-reset-search" (click)="clearResultFilters()">Clear filters</button>
+          } @else {
+            <h3>No direct journeys found</h3>
+            <p>We couldn't find any bus scheduled matching your exact departure, destination or date.</p>
+          }
           <div class="empty-actions">
             <button type="button" class="btn-reset-search" (click)="resetFilters()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-icon-svg">

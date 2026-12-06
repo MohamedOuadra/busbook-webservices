@@ -1,4 +1,4 @@
-<article class="trip-card glass">
+<article class="trip-card glass" [class.trip-disabled]="isPastTrip" [attr.aria-disabled]="isPastTrip">
   <div class="card-main">
 
     <!-- Top info row -->
@@ -29,10 +29,17 @@
         </span>
       </div>
 
-      <div class="capacity-pill">
-        <span class="cap-dot"></span>
-        {{ trip.bus.capacite }} seats available
-      </div>
+      @if (isPastTrip) {
+        <div class="capacity-pill expired-pill">
+          <span class="cap-dot"></span>
+          Departed
+        </div>
+      } @else {
+        <div class="capacity-pill">
+          <span class="cap-dot"></span>
+          {{ trip.bus.capacite }} seats available
+        </div>
+      }
     </div>
 
     <!-- Route & timeline row -->
@@ -131,11 +138,15 @@
         <span class="price-unit">per passenger</span>
       </div>
 
-      <button type="button" class="btn-select-trip" (click)="selectTrip()">
-        <span>Select Seats</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="arrow-icon">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
+      <button type="button" class="btn-select-trip" [disabled]="isPastTrip" (click)="selectTrip()">
+        @if (isPastTrip) {
+          <span>Departed</span>
+        } @else {
+          <span>Select Seats</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="arrow-icon">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        }
       </button>
     </div>
   </div>

@@ -15,7 +15,15 @@ export class TripCard {
 
   @Output() tripSelected = new EventEmitter<Trip>();
 
+  get isPastTrip(): boolean {
+    if (!this.trip?.dateDepart) return false;
+    const departureMs = Date.parse(this.trip.dateDepart);
+    if (isNaN(departureMs)) return false;
+    return departureMs < Date.now();
+  }
+
   selectTrip(): void {
+    if (this.isPastTrip) return;
     this.tripSelected.emit(this.trip);
   }
 

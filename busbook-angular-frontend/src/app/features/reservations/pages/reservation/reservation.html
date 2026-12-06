@@ -22,8 +22,8 @@
           <!-- Title -->
           <div class="trip-title-row">
             <div class="trip-titles">
-              <h2>{{ trip.villeDepart }} → {{ trip.villeArrivee }}</h2>
-              <p>{{ trip.bus.type }} Class • Coach #{{ trip.bus.immatriculation }} (AC)</p>
+              <h2>{{ trip.villeDepart }} - {{ trip.villeArrivee }} Express</h2>
+              <p>{{ trip.bus.immatriculation }} • {{ trip.villeArrivee }} ({{ trip.bus.type }})</p>
             </div>
           </div>
 
@@ -96,13 +96,13 @@
             </div>
             <div class="trending-tags-grid">
               <span class="trend-tag">Agadir - Casablanca</span>
-              <span class="trend-tag">Dhaka - Rangpur</span>
               <span class="trend-tag">Casablanca - Marrakech</span>
               <span class="trend-tag">Agadir - Marrakech</span>
               <span class="trend-tag">Rabat - Tanger</span>
               <span class="trend-tag">Fès - Meknès</span>
               <span class="trend-tag">Marrakech - Ouarzazate</span>
               <span class="trend-tag">Casablanca - Tanger</span>
+              <span class="trend-tag">Tanger - Tétouan</span>
             </div>
           </div>
         </div>
@@ -120,9 +120,11 @@
                   <span class="point-val">{{ trip.villeDepart }}-Station</span>
                   <small class="point-sub">Boarding Point</small>
                 </div>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="caret-icon">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
+                <div class="caret-circle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="caret-icon">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </div>
               </div>
 
               <div class="point-dropdown-pill glass">
@@ -130,9 +132,11 @@
                   <span class="point-val">{{ trip.villeArrivee }}-Terminus</span>
                   <small class="point-sub">Dropping Point</small>
                 </div>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="caret-icon">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
+                <div class="caret-circle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="caret-icon">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </div>
               </div>
             </div>
 

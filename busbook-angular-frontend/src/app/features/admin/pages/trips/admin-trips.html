@@ -126,7 +126,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (trip of trips(); track trip.id) {
+          @for (trip of paginatedTrips(); track trip.id) {
             <tr class="table-row">
               <td class="cell-id">#{{ trip.id }}</td>
               <td>
@@ -170,5 +170,11 @@
         </tbody>
       </table>
     </div>
+    <app-pagination
+      [totalItems]="trips().length"
+      [pageSize]="pageSize"
+      [currentPage]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    />
   }
 </div>

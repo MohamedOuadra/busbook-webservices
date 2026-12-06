@@ -18,6 +18,33 @@
   border-color: rgba(255, 255, 255, 0.6);
 }
 
+.trip-card.trip-disabled {
+  opacity: 0.58;
+  filter: grayscale(0.75);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.trip-card.trip-disabled:hover {
+  transform: none;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border-color: var(--color-glass-border);
+}
+
+.trip-card.trip-disabled .card-main,
+.trip-card.trip-disabled .card-side {
+  pointer-events: none;
+}
+
+.capacity-pill.expired-pill {
+  color: var(--color-muted);
+  background: rgba(119, 118, 111, 0.14);
+}
+
+.capacity-pill.expired-pill .cap-dot {
+  background: var(--color-muted);
+}
+
 .card-main {
   flex: 1;
   padding: 24px 28px;
@@ -370,14 +397,21 @@
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-select-trip:hover {
+.btn-select-trip:hover:not(:disabled) {
   background: #46b441;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(87, 195, 82, 0.5);
 }
 
-.btn-select-trip:hover .arrow-icon {
+.btn-select-trip:hover:not(:disabled) .arrow-icon {
   transform: translateX(3px);
+}
+
+.btn-select-trip:disabled {
+  background: var(--color-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.85;
 }
 
 .arrow-icon {

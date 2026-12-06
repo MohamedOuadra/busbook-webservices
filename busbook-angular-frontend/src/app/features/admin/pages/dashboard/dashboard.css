@@ -180,6 +180,7 @@
 .icon-purple { background: rgba(168, 85, 247, 0.15); color: #9333ea; }
 .icon-coral { background: rgba(249, 146, 113, 0.18); color: #ea580c; }
 .icon-leaf { background: rgba(87, 195, 82, 0.18); color: #16a34a; }
+.icon-amber { background: rgba(245, 158, 11, 0.18); color: #b45309; }
 
 .stat-value {
   font-size: 38px;
@@ -187,6 +188,67 @@
   color: var(--color-ink, #1d1d1b);
   line-height: 1;
   letter-spacing: -0.03em;
+}
+
+.stat-value-currency {
+  font-size: 30px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.currency-unit {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-muted, #77766f);
+}
+
+/* ── Filtre global ───────────────────────────────────────────────────── */
+.dashboard-filter-strip {
+  padding: 14px 22px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--color-muted, #77766f);
+  text-transform: uppercase;
+}
+
+.filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-pill-btn {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-ink, #1d1d1b);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.filter-pill-btn.active {
+  background: #20201e;
+  color: #fdfbf7;
+  border-color: #20201e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .stat-foot {
